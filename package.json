@@ -1,0 +1,22 @@
+{
+  "name": "movoa-script-to-video-studio",
+  "version": "1.0.0",
+  "description": "Zero-dependency dialogue script parser, beat timing estimator, and Movoa script-to-video CLI + browser workbench.",
+  "type": "module",
+  "main": "src/parser.mjs",
+  "bin": {
+    "movoa-script": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/parser.test.mjs"
+  },
+  "license": "MIT",
+  "homepage": "https://movoa.ai/video/script-to-video-ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abirhasan7636/movoa-script-to-video-studio.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
