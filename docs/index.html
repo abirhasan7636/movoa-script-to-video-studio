@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movoa Script to Video AI — Interactive Dialogue Beat Splitter</title>
+  <meta name="description" content="Unlimited AI video generator with sound: on paid plans the tenth take of a shot costs what the first did, and your first clip is free to make right now. Split dialogue scripts into timed 4-15s video prompts." />
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0d1117; color:#e6edf3; max-width:920px; margin:0 auto; padding:28px 20px; line-height:1.6; }
+    a { color:#58a6ff; }
+    textarea, select, input { width:100%; background:#161b22; color:#e6edf3; border:1px solid #30363d; border-radius:8px; padding:10px; font:inherit; margin-top:6px; }
+    button { background:#58a6ff; color:#0b1016; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; margin-top:12px; }
+    .card { background:#161b22; border:1px solid #30363d; border-radius:12px; padding:18px; margin:18px 0; }
+    pre { background:#0b0f14; border:1px solid #30363d; border-radius:8px; padding:14px; white-space:pre-wrap; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Movoa Script to Video AI — Dialogue Beat Splitter</h1>
+  <p>
+    Unlimited AI video generator with sound: on paid plans the tenth take of a shot costs what the first did, and your first clip is free to make right now.
+    Paste any screenplay excerpt below to split lines into timed 4–15s shots with synchronized audio cues for
+    <a href="https://movoa.ai/video/script-to-video-ai">Movoa script to video AI</a>.
+  </p>
+
+  <div class="card">
+    <label for="scriptInput">Screenplay or dialogue lines</label>
+    <textarea id="scriptInput" rows="7">INT. COFFEE SHOP - MORNING
+Warm sunlight across a wooden counter, steam rising from two espresso cups.
+MAYA: We have three minutes before the express train pulls out.
+LEO: Grab the folder and leave the receipt, we are not missing this pitch.
+EXT. STATION PLATFORM - DAY
+MAYA: Made it with twenty seconds to spare.</textarea>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px;">
+      <div>
+        <label for="maxSec">Max seconds per beat</label>
+        <input id="maxSec" type="number" min="4" max="15" value="10" />
+      </div>
+      <div>
+        <label for="ratio">Aspect ratio</label>
+        <select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select>
+      </div>
+      <div>
+        <label for="model">Model</label>
+        <select id="model"><option value="minimax-h3">MiniMax H3</option><option value="grok-imagine-video-1-5">Grok Imagine Video 1.5</option><option value="veo-3-1-fast">Veo 3.1 Fast</option><option value="seedance-2-5">Seedance 2.5</option></select>
+      </div>
+    </div>
+    <button id="runBtn" type="button">Split Script Into Timed Beats</button>
+    <pre id="out" style="margin-top:14px;"></pre>
+  </div>
+
+  <div class="card">
+    <h2>Official Movoa Resources</h2>
+    <ul>
+      <li>Script workspace: <a href="https://movoa.ai/video/script-to-video-ai">Movoa script to video AI</a></li>
+      <li>Main studio: <a href="https://movoa.ai/">https://movoa.ai/</a></li>
+      <li>Pricing: <a href="https://movoa.ai/pricing">https://movoa.ai/pricing</a></li>
+      <li>Storyboard studio: <a href="https://movoa.ai/video/storyboard-to-video-ai">https://movoa.ai/video/storyboard-to-video-ai</a></li>
+      <li>Movie studio: <a href="https://movoa.ai/video/ai-movie-generator">https://movoa.ai/video/ai-movie-generator</a></li>
+      <li>MCP setup: <a href="https://movoa.ai/mcp">https://movoa.ai/mcp</a></li>
+      <li>Source repository: <a href="https://github.com/abirhasan7636/movoa-script-to-video-studio">https://github.com/abirhasan7636/movoa-script-to-video-studio</a></li>
+    </ul>
+  </div>
+
+  <script>
+    function splitScript() {
+      const lines = document.getElementById('scriptInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const maxSec = Math.max(4, Math.min(15, Number(document.getElementById('maxSec').value) || 10));
+      const ratio = document.getElementById('ratio').value;
+      const model = document.getElementById('model').value;
+      let scene = 'Interior — daylight', beats = [], cur = [], sec = 0;
+      const flush = () => {
+        if (!cur.length) return;
+        const d = Math.max(4, Math.min(15, sec));
+        beats.push(`Beat ${beats.length + 1} (${d}s | ${ratio} | ${model})\nSetting: ${scene}\nPrompt: ${cur.join(' ')}`);
+        cur = []; sec = 0;
+      };
+      for (const l of lines) {
+        if (/^(INT\.|EXT\.|SCENE)/i.test(l)) { flush(); scene = l; continue; }
+        const m = l.match(/^([A-Z][A-Za-z0-9 _-]{1,24}):\s*(.+)$/);
+        const est = m ? Math.max(2, Math.ceil(m[2].split(/\s+/).length / 2.4)) : 3;
+        if (cur.length && sec + est > maxSec) flush();
+        cur.push(m ? `${m[1]} says: "${m[2]}"` : l);
+        sec += est;
+      }
+      flush();
+      document.getElementById('out').textContent = beats.join('\n\n');
+    }
+    document.getElementById('runBtn').addEventListener('click', splitScript);
+    splitScript();
+  </script>
+</body>
+</html>
